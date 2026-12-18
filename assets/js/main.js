@@ -1,7 +1,7 @@
 var LOGO = { digi: "assets/img/logo-digilivro.png", audio: "assets/img/logo-audiolivros.png", jz: "assets/img/logo-jornalz.png", news: "assets/img/logo-news-pdf.png", yp: "assets/img/logo-youplay-jr.png" };
 var LOGO_ALT = { digi: "Digilivro", audio: "Audiolivros by DigiLivro", jz: "JornalZ", news: "News em PDF by JornalZ", yp: "YouPlay Jr." };
 /* Para onde cada logo leva (abre em nova aba). */
-var LOGO_LINK = { digi: "https://www.digilivro.com.br", audio: "https://www.digilivro.com.br", jz: "https://www.jornalz.com.br", news: "https://periodico.jornalz.com.br", yp: "https://www.youplay.com.br" };
+var LOGO_LINK = { digi: "https://www.digilivro.com.br", audio: "https://www.digilivro.com.br", jz: "https://www.jornalz.com.br", news: "https://periodico.jornalz.com.br", yp: "https://jr.youplay.com.br/login" };
 function logoTag(k, cls){
   var img = '<img src="'+LOGO[k]+'" alt="'+LOGO_ALT[k]+'">';
   return LOGO_LINK[k] ? '<a class="'+cls+'" href="'+LOGO_LINK[k]+'" target="_blank" rel="noopener">'+img+'</a>' : '<span class="'+cls+'">'+img+'</span>';
