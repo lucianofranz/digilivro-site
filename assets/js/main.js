@@ -1,5 +1,5 @@
 var LOGO = { digi: "assets/img/logo-digilivro.png", audio: "assets/img/logo-audiolivros.png", jz: "assets/img/logo-jornalz.png", news: "assets/img/logo-news-pdf.png", yp: "assets/img/logo-youplay-jr.png" };
-var LOGO_ALT = { digi: "Digilivro", audio: "Audiolivros by DigiLivro", jz: "JornalZ", news: "News em PDF by JornalZ", yp: "YouPlay Jr." };
+var LOGO_ALT = { digi: "Digilivro", audio: "Audiolivros by DigiLivro", jz: "JornalZ", news: "Periódicos em PDF by JornalZ", yp: "YouPlay Jr." };
 /* Para onde cada logo leva (abre em nova aba). */
 var LOGO_LINK = { digi: "https://www.digilivro.com.br", audio: "https://www.digilivro.com.br", jz: "https://www.jornalz.com.br", news: "https://periodico.jornalz.com.br", yp: "https://jr.youplay.com.br/login" };
 function logoTag(k, cls){
@@ -10,7 +10,7 @@ var ITENS = {
   ebook:  { nome: "E-books Digilivro", logo: "digi" },
   audio:  { nome: "Audiolivros Digilivro", logo: "audio" },
   jornal: { nome: "JornalZ", logo: "jz" },
-  news:   { nome: "News em PDF", logo: "news" },
+  news:   { nome: "Periódicos em PDF", logo: "news" },
   musica: { nome: "YouPlay Jr.", logo: "yp" }
 };
 
