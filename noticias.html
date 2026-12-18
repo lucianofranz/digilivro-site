@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Últimas Notícias | Digilivro Provedor</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<style>
+  :root {
+    --jz-accent: #c0102a;
+    --jz-light-gray: #C0C0C0;
+    --jz-dark-gray: #555555;
+    --jz-text: #1a1a1a;
+    --jz-muted: #6b6b6b;
+    --jz-border: #e6e6e6;
+    --jz-page-bg: #f4f4f4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--jz-page-bg); color: var(--jz-text); }
+
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .logo img { height: 44px; width: auto; display: block; }
+  .logo span { font-weight: 700; font-size: 12px; letter-spacing: .3em; color: #1E7A2E; }
+  .logo-jz { display: flex; align-items: center; gap: 8px; padding: 0 40px 4px; font-size: 13px; color: var(--jz-muted); }
+  .logo-jz img { height: 26px; width: auto; }
+  @media (max-width: 640px) {
+    .page-header { padding: 16px 20px; flex-wrap: wrap; gap: 8px; }
+    .page-title, .page-subtitle, .logo-jz { padding-left: 20px; padding-right: 20px; }
+    .grid { padding: 0 20px 32px; }
+  }
+
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 40px; background: #fff; border-bottom: 3px solid var(--jz-light-gray);
+  }
+  .page-header .date { font-size: 13px; color: var(--jz-muted); }
+  .page-title { padding: 22px 40px 6px; font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+  .page-subtitle { padding: 0 40px 20px; font-size: 14px; color: var(--jz-muted); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; padding: 0 40px 40px; }
+  .card {
+    background: #fff; border: 1px solid var(--jz-border); border-radius: 10px;
+    overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.05);
+  }
+  .card .thumb {
+    width: 100%; height: 100px;
+    background: linear-gradient(135deg, #d8dde3, #b9c2cc);
+    display: flex; align-items: center; justify-content: center; color: #7c8794;
+  }
+  .card .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .thumb svg { width: 46px; height: 46px; opacity: .55; }
+  .card .body { padding: 16px; }
+  .card .time { font-size: 11px; color: var(--jz-accent); font-weight: 700; margin-bottom: 6px; }
+  .card .section-tag {
+    display: inline-block; margin-right: 6px;
+    padding: 2px 7px; border-radius: 3px;
+    background: var(--jz-light-gray); color: var(--jz-accent);
+    font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px;
+  }
+  .card .title { font-size: 17px; font-weight: 700; line-height: 1.3; margin-bottom: 8px; }
+  .card .title a { color: inherit; text-decoration: none; }
+  .card .title a:hover { text-decoration: underline; }
+  .card .excerpt {
+    font-size: 13px; color: var(--jz-muted); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card .excerpt.jz-hidden { display: none; }
+
+  .state { padding: 60px 40px; text-align: center; color: var(--jz-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!--
+  =====================================================================
+  LAYOUT 2 — Tela cheia, manchete + 3 primeiras linhas de cada notícia
+  Fonte: https://api.jornalz.com.br/v2/rss
+
+  ATENÇÃO: o feed atual da JornalZ NÃO possui campo <description> ou
+  <content:encoded> — só título, data, link e imagem. Este código já
+  procura por esses campos e exibe o resumo de 3 linhas SE eles
+  existirem; se não existirem (caso de hoje), a linha de resumo fica
+  oculta automaticamente, em vez de mostrar texto inventado. Assim
+  que a API passar a incluir um resumo por matéria, o layout passa a
+  usá-lo sem precisar mudar nada no código.
+
+  CORS: mesmo aviso dos widgets anteriores — depende de
+  Access-Control-Allow-Origin liberado em api.jornalz.com.br.
+  =====================================================================
+-->
+
+<div class="page-header">
+  <a class="logo" href="https://www.digilivro.com.br" target="_blank" rel="noopener"><img src="assets/img/logo-digilivro.png" alt="Digilivro"><span>PROVEDOR</span></a>
+  <div class="date" id="jzDate"></div>
+</div>
+<div class="page-title">Últimas Notícias</div>
+<div class="logo-jz"><a href="https://www.jornalz.com.br" target="_blank" rel="noopener"><img src="assets/img/logo-jornalz.png" alt="JornalZ"></a> Notícias do <a href="https://www.jornalz.com.br" target="_blank" rel="noopener" style="color:inherit">JornalZ</a></div>
+<div class="page-subtitle">Manchetes de hoje do seu jornal. Atualizado a cada 5 minutos.</div>
+
+<div id="jzState" class="state">carregando notícias...</div>
+<div class="grid" id="jzGrid"></div>
+
+<script>
+(function () {
+  // 1º tenta a função api/rss do seu próprio domínio (evita o bloqueio de CORS);
+  // se não existir, tenta a API do JornalZ direto.
+  var FEED_URLS = ['api/rss', 'https://api.jornalz.com.br/v2/rss'];
+  var MAX_ITEMS = Infinity; // sem limite: mostra tudo que vier no feed, o leitor rola até o fim
+  var REFRESH_MS = 5 * 60 * 1000; // atualiza o feed a cada 5 minutos
+  var PLACEHOLDER_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>';
+
+  var grid = document.getElementById('jzGrid');
+  var state = document.getElementById('jzState');
+  var dateEl = document.getElementById('jzDate');
+
+  function updateDateTime() {
+    var now = new Date();
+    var dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+    var timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    dateEl.textContent = dateStr + ' · ' + timeStr;
+  }
+  updateDateTime();
+  setInterval(updateDateTime, 30 * 1000);
+
+  function sectionFromLink(link) {
+    var m = link.match(/https?:\/\/([a-z0-9-]+)\.jornalz\.com\.br/i);
+    if (!m) return null;
+    var map = { economia: 'Economia', esporte: 'Esporte', cultura: 'Cultura' };
+    var key = m[1].toLowerCase();
+    return map[key] || (key.charAt(0).toUpperCase() + key.slice(1));
+  }
+
+  function timeLabel(pubDateStr) {
+    var d = new Date(pubDateStr);
+    return isNaN(d) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function textOf(el, tag) {
+    var n = el.getElementsByTagName(tag)[0];
+    return n ? n.textContent : '';
+  }
+
+  function parseItems(xml) {
+    var nodes = xml.getElementsByTagName('item');
+    var items = [];
+    for (var i = 0; i < nodes.length && items.length < MAX_ITEMS; i++) {
+      var it = nodes[i];
+      var link = textOf(it, 'link') || '#';
+      var mediaEl = it.getElementsByTagNameNS('*', 'content')[0] || it.getElementsByTagName('media:content')[0];
+      items.push({
+        title: textOf(it, 'title') || 'Sem título',
+        link: link,
+        time: timeLabel(textOf(it, 'pubDate')),
+        section: sectionFromLink(link),
+        thumb: mediaEl ? mediaEl.getAttribute('url') : null,
+        excerpt: textOf(it, 'description') || textOf(it, 'content:encoded') || ''
+      });
+    }
+    return items;
+  }
+
+  var CATEGORY_PRIORITY = ['Economia', 'Esporte', 'Cultura'];
+  var ECONOMIA_FIRST = 3;
+
+  function orderByCategory(items) {
+    var buckets = {};
+    var seenOrder = [];
+    items.forEach(function (it) {
+      var key = it.section || 'Geral';
+      if (!buckets[key]) { buckets[key] = []; seenOrder.push(key); }
+      buckets[key].push(it);
+    });
+
+    var result = [];
+
+    // 1) as 3 primeiras de Economia
+    if (buckets['Economia']) {
+      for (var i = 0; i < ECONOMIA_FIRST && buckets['Economia'].length; i++) {
+        result.push(buckets['Economia'].shift());
+      }
+    }
+
+    var rotation = CATEGORY_PRIORITY.filter(function (k) { return buckets[k]; });
+    seenOrder.forEach(function (k) {
+      if (rotation.indexOf(k) === -1 && k !== 'Geral') rotation.push(k);
+    });
+    if (buckets['Geral']) rotation.push('Geral');
+
+    // 2) uma de outra categoria (a primeira categoria diferente de Economia no rodízio)
+    for (var r = 0; r < rotation.length; r++) {
+      var firstOther = rotation[r];
+      if (firstOther !== 'Economia' && buckets[firstOther] && buckets[firstOther].length) {
+        result.push(buckets[firstOther].shift());
+        break;
+      }
+    }
+
+    // 3) daí em diante, uma de cada categoria alternando sempre (incluindo Economia de novo)
+    var more = true;
+    while (more) {
+      more = false;
+      for (var r2 = 0; r2 < rotation.length; r2++) {
+        var key = rotation[r2];
+        if (buckets[key] && buckets[key].length) {
+          result.push(buckets[key].shift());
+          more = true;
+        }
+      }
+    }
+
+    return result;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function safeUrl(u) { return /^https?:\/\//i.test(u || '') ? esc(u) : '#'; }
+
+  function render(items) {
+    var html = '';
+    items.forEach(function (item) {
+      html += '<div class="card">';
+      html += '<div class="thumb">' + (item.thumb ? '<img src="' + safeUrl(item.thumb) + '" alt="" loading="lazy">' : PLACEHOLDER_SVG) + '</div>';
+      html += '<div class="body">';
+      html += '<div class="time">';
+      if (item.section) html += '<span class="section-tag">' + esc(item.section) + '</span>';
+      html += esc(item.time) + '</div>';
+      html += '<div class="title"><a href="' + safeUrl(item.link) + '" target="_blank" rel="noopener">' + esc(item.title) + '</a></div>';
+      html += '<div class="excerpt' + (item.excerpt ? '' : ' jz-hidden') + '">' + esc(item.excerpt) + '</div>';
+      html += '</div></div>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function fetchFeed(i) {
+    return fetch(FEED_URLS[i], { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.text(); })
+      .then(function (xmlText) {
+        var xml = new DOMParser().parseFromString(xmlText, 'application/xml');
+        if (xml.querySelector('parsererror') || !xml.getElementsByTagName('item').length) throw new Error('Feed inválido');
+        return xml;
+      })
+      .catch(function (err) {
+        if (i + 1 < FEED_URLS.length) return fetchFeed(i + 1);
+        throw err;
+      });
+  }
+
+  function loadNews() {
+    fetchFeed(0)
+      .then(function (xml) {
+        var items = orderByCategory(parseItems(xml));
+        if (!items.length) throw new Error('Feed vazio');
+        state.style.display = 'none';
+        render(items);
+      })
+      .catch(function () {
+        if (!grid.innerHTML) {
+          state.style.display = '';
+          state.textContent = 'Não foi possível carregar as notícias agora. Tente novamente mais tarde.';
+        }
+      });
+  }
+
+  loadNews();
+  setInterval(loadNews, REFRESH_MS);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,51 @@
+SITE DIGILIVRO PROVEDOR - INTERNET RESIDENCIAL
+==============================================
+
+Como colocar no ar na Vercel
+----------------------------
+Opção A — pelo GitHub (sem instalar nada):
+ 1. Crie uma conta grátis em github.com e outra em vercel.com (pode entrar na
+    Vercel com a própria conta do GitHub).
+ 2. No GitHub, clique em "New repository", dê um nome (ex.: digilivro-site) e crie.
+ 3. Na página do repositório, clique em "uploading an existing file" e arraste
+    TODO o conteúdo desta pasta (index.html, noticias.html, assets/, api/...).
+    Clique em "Commit changes".
+ 4. Na Vercel: "Add New" > "Project" > escolha o repositório > "Deploy".
+    Não precisa mudar nenhuma configuração.
+ 5. Em 1 minuto o site fica no ar num endereço .vercel.app.
+ Daí em diante, toda alteração enviada ao GitHub vai para o ar sozinha.
+
+Opção B — pelo terminal (se tiver o Node.js instalado):
+ Dentro desta pasta, rode:  npx vercel --prod   e siga as perguntas.
+
+Domínio próprio (ex.: digilivro.net)
+ Na Vercel: abra o projeto > Settings > Domains > adicione o domínio e copie
+ os registros DNS que ela mostrar para o painel onde o domínio foi registrado
+ (Registro.br, Cloudflare etc.). O HTTPS é automático.
+
+Conferir as notícias
+ Abra https://SEUDOMINIO/api/rss : deve aparecer o XML das notícias.
+
+Estrutura
+  index.html            -> página principal
+  noticias.html         -> página Jornal Z (abre em nova aba)
+  api/rss.js            -> busca as notícias do JornalZ (função da Vercel)
+  assets/css/style.css  -> visual do site
+  assets/js/config.js   -> SEUS DADOS (edite este arquivo)
+  assets/js/main.js     -> monta os planos (não precisa mexer)
+  assets/img/           -> logos e ícones
+
+O que editar
+------------
+Abra assets/js/config.js em qualquer editor de texto (Bloco de Notas, VS Code):
+
+1) CONFIG: WhatsApp (só números, com 55 + DDD), telefone, e-mail, CNPJ,
+   endereço, link da área do cliente e da 2ª via. Campos vazios ficam
+   escondidos no site.
+2) PLANOS: preço, velocidade (em Mbps) e conteúdos de cada plano com
+   benefícios. Para mudar o selo "RECOMENDADO", mova o "destaque: true".
+3) PLANOS_SCM: preço e velocidade de cada plano só de internet.
+4) PRODUTOS: nome, preço e frase de cada produto avulso.
+
+Com o WhatsApp preenchido, os botões "Contratar" abrem a conversa já com o
+nome do plano escolhido.
