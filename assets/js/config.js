@@ -2,7 +2,7 @@
    CONFIGURAÇÃO — edite aqui. Campos vazios ("") ficam escondidos no site.
    ===================================================================== */
 var CONFIG = {
-  whatsapp: "",          // só números, com DDI e DDD. Ex.: "5511999999999"
+  whatsapp: "5551993141899",          // só números, com DDI e DDD. Ex.: "5511999999999"
   telefone: "",          // Ex.: "(11) 3333-3333"
   email: "",             // Ex.: "contato@digilivro.com.br"
   cnpj: "",              // Ex.: "00.000.000/0001-00"
