@@ -44,7 +44,7 @@ var PRODUTOS = [
   { nome: "Digilivro",   preco: "23,20", logo: "digi", texto: "Uma biblioteca inteira no seu bolso. E-books para ler no celular, no tablet ou no computador, quando e onde quiser." },
   { nome: "Jornal Z",    preco: "13,07", logo: "jz",   texto: "As notícias do dia direto na sua tela, para começar a manhã bem informado." },
   { nome: "Audiolivro",  preco: "6,71",  logo: "audio", texto: "Grandes histórias para ouvir no trânsito, na academia ou antes de dormir." },
-  { nome: "Fonogramas",  preco: "15,25", logo: "yp",   texto: "Música brasileira YouPlay para tocar em casa, no carro e onde você estiver." },
+  { nome: "Fonogramas",  preco: "15,25", logo: "yp",   texto: "Fonogramas musicais brasileiros YouPlay para tocar em casa, no carro e onde você estiver." },
   { nome: "Periódicos",  preco: "6,71",  logo: "news", texto: "Revistas e periódicos digitais em PDF para ler agora e guardar para depois." }
 ];
 /* ===================================================================== */
