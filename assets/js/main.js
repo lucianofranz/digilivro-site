@@ -11,7 +11,7 @@ var ITENS = {
   audio:  { nome: "Audiolivros Digilivro", logo: "audio" },
   jornal: { nome: "JornalZ", logo: "jz" },
   news:   { nome: "News em PDF", logo: "news" },
-  musica: { nome: "Música YouPlay", logo: "yp" }
+  musica: { nome: "Música YouPlay Jr.", logo: "yp" }
 };
 
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
